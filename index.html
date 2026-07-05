@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>東京購物神行程</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --primary-dark: #e84118;
+            --secondary: #2f3542;
+            --bg-light: #f1f2f6;
+            --card-bg: #ffffff;
+            --text-main: #2f3542;
+            --text-muted: #747d8c;
+            --accent: #ffa502;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            padding-bottom: 75px;
+            font-size: 14px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #ff6b81);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            flex-grow: 1;
+        }
+
+        .btn-mode {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-mode.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .day-selector {
+            display: flex;
+            overflow-x: auto;
+            background: white;
+            padding: 10px 5px;
+            position: sticky;
+            top: 49px;
+            z-index: 99;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar { display: none; }
+
+        .day-btn {
+            flex: 0 0 auto;
+            padding: 8px 16px;
+            margin: 0 5px;
+            border-radius: 20px;
+            background: var(--bg-light);
+            color: var(--text-main);
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .day-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .card.transport { border-left-color: #1e90ff; }
+        .card.hotel { border-left-color: #2ed573; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .card-time {
+            font-size: 12px;
+            color: white;
+            background: var(--secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-top: 2px;
+        }
+
+        .shop-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #dee2e6;
+        }
+
+        .shop-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            background: #f1f2f6;
+            color: #57606f;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            border: 1px solid #ced4da;
+        }
+
+        .edit-controls {
+            display: none;
+            margin-top: 10px;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid #eee;
+            padding-top: 8px;
+        }
+
+        .btn-action {
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: none;
+            font-size: 12px;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-up { background-color: #57606f; }
+        .btn-down { background-color: #747d8c; }
+        .btn-del { background-color: #ff4757; }
+
+        .btn-add-spot {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px dashed var(--primary);
+            color: var(--primary);
+            border-radius: 12px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .map-btn {
+            display: inline-flex;
+            align-items: center;
+            background: #4285F4;
+            color: white;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .shop-list-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .shop-list-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .shop-list-text {
+            flex-grow: 1;
+            font-size: 14px;
+        }
+
+        .shop-list-item.checked .shop-list-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .add-shop-item-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .add-shop-item-form input {
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .add-shop-item-form button {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--secondary);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #a4b0be;
+            text-decoration: none;
+            font-size: 11px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 25%;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .info-list { list-style: none; }
+        .info-list li {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .info-label { font-weight: bold; color: var(--secondary); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="header-title">東京購物神行程</h1>
+        <button class="btn-mode" id="editModeBtn" onclick="toggleEditMode()">編輯模式</button>
+    </header>
+
+    <div class="day-selector" id="daySelector">
+        <button class="day-btn active" onclick="switchDay(0)">D1 7/9</button>
+        <button class="day-btn" onclick="switchDay(1)">D2 7/10</button>
+        <button class="day-btn" onclick="switchDay(2)">D3 7/11</button>
+        <button class="day-btn" onclick="switchDay(3)">D4 7/12</button>
+        <button class="day-btn" onclick="switchDay(4)">D5 7/13</button>
+        <button class="day-btn" onclick="switchDay(5)">D6 7/14</button>
+        <button class="day-btn" onclick="switchDay(6)">D7 7/15</button>
+    </div>
+
+    <div class="container">
+        
+        <div id="panel-itinerary" class="tab-panel active">
+            <div id="itinerary-list"></div>
+            <button class="btn-add-spot" id="addSpotBtn" onclick="addNewSpotPrompt()">＋ 新增行程</button>
+        </div>
+
+        <div id="panel-shopping" class="tab-panel">
+            <h2 style="margin-bottom: 15px; font-size: 16px;">🛍️ 全程隨身清單</h2>
+            <div class="add-shop-item-form">
+                <input type="text" id="newShopItemInput" placeholder="寫下想買的東西">
+                <button onclick="addShoppingItem()">新增</button>
+            </div>
+            <div id="shopping-list-container"></div>
+        </div>
+
+        <div id="panel-info" class="tab-panel">
+            <h2 style="margin-bottom: 15px; font-size: 16px;">🏨 住宿與機票資訊</h2>
+            <ul class="info-list">
+                <li><span class="info-label">🏠 住宿</span><span>池袋之家</span></li>
+                <li style="flex-direction: column; gap: 5px;">
+                    <span class="info-label">📍 地址</span>
+                    <span style="color: var(--text-muted);">2-20-1, Ikebukuro, Toshima-ku, Tokyo (171-0014)</span>
+                    <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=House+Ikebukuro" target="_blank">🗺️ 地圖導航</a>
+                </li>
+                <li><span class="info-label">✈️ 去程</span><span>7/9 02:00 TPE -> 06:30 NRT</span></li>
+                <li><span class="info-label">✈️ 回程</span><span>7/15 22:15 NRT -> 01:00 TPE</span></li>
+            </ul>
+        </div>
+
+        <div id="panel-packing" class="tab-panel">
+            <h2 style="margin-bottom: 15px; font-size: 16px;">🧳 掃貨行李點檢表</h2>
+            <div id="packing-list-container"></div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('itinerary', this)">
+            <span class="nav-icon">🗓️</span><span>行程</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('shopping', this)">
+            <span class="nav-icon">🛍️</span><span>清單</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('info', this)">
+            <span class="nav-icon">🏨</span><span>住宿</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('packing', this)">
+            <span class="nav-icon">🧳</span><span>行李</span>
+        </button>
+    </nav>
+
+    <script>
+        const defaultItinerary = [
+            {
+                day: "Day 1 - 7/9",
+                spots: [
+                    { time: "06:30", type: "transport", title: "抵達成田機場 T1", maps: "成田國際機場第1航廈" },
+                    { time: "09:00", type: "hotel", title: "池袋之家 放行李", maps: "House Ikebukuro" },
+                    { time: "10:00", type: "spot", title: "池袋 Sunshine City", maps: "Sunshine City Tokyo", shops: ["fukuya 彩妝", "Disney Store", "Sanrio", "Rodeo Crowns (B1)", "Pokemon Center", "蠟筆小新 (2F)", "Kiddy Land", "吉卜力", "扭蛋區", "graniph (B1)"] },
+                    { time: "11:00", type: "spot", title: "池袋 PARCO", maps: "池袋PARCO", shops: ["coly pop 谷美 (5F)", "日系衣服 (B1/B2)", "世界堂畫材 (6F)", "吉伊卡哇餐廳 (7F)", "Snidel (B1F)", "動漫店"] },
+                    { time: "11:00", type: "spot", title: "池袋 LUMINE", maps: "LUMINE池袋", shops: ["Snidel (B1F)", "Emoda (4F)"] },
+                    { time: "隨性", type: "spot", title: "池袋車站周邊", maps: "池袋站", shops: ["Chiikawa專區", "K-BOOKS", "指南針", "Animate", "駿河屋", "LOFT", "Pet Paradise", "RINGO", "GU"] }
+                ]
+            },
+            {
+                day: "Day 2 - 7/10",
+                spots: [
+                    { time: "10:00", type: "spot", title: "原宿竹下通 / 表參道", maps: "原宿竹下通", shops: ["Pet Paradise", "fukuya", "哈利波特", "Number Sugar", "美少女戰士", "graniph", "Kiddy Land", "Laforet", "malya"] },
+                    { time: "13:00", type: "spot", title: "澀谷 109", maps: "SHIBUYA109", shops: ["Emoda (2F)", "Liz Lisa", "Resexxy (4F)", "Dazzlin", "Majestic Legon", "Kastane"] },
+                    { time: "16:00", type: "spot", title: "澀谷 PARCO", maps: "澀谷PARCO", shops: ["Chiikawa (5F)", "Jump Shop (6F)", "Snidel (4F)", "寶可夢"] },
+                    { time: "18:00", type: "spot", title: "澀谷大街補貨", maps: "澀谷站", shops: ["LOFT", "Village Vanguard", "Disney Store", "Animate", "唐吉訶德", "Tower Records", "Adidas"] },
+                    { time: "19:30", type: "spot", title: "澀谷晚餐", maps: "SHIBUYA SCRAMBLE SQUARE", shops: ["Shabu shabu Tsukada"] }
+                ]
+            },
+            {
+                day: "Day 3
